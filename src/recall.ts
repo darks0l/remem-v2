@@ -37,6 +37,7 @@ function normalizeSmartRecallOptions(options?: Partial<SmartRecallOptions>): Sma
     ...(merged.topics ? { topics: merged.topics } : {}),
     ...(merged.metadata ? { metadata: merged.metadata } : {}),
     ...(typeof merged.minAccessCount === 'number' ? { minAccessCount: merged.minAccessCount } : {}),
+    ...(merged.scope ? { scope: merged.scope } : {}),
   };
 }
 

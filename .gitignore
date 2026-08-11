@@ -4,3 +4,5 @@ coverage/
 *.tgz
 tmp-smoke/
 .temp-smoke/
+pack.json
+verify-install/

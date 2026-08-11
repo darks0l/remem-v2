@@ -1,7 +1,7 @@
 {
   "name": "@darksol/remem-v2",
-  "version": "0.1.0",
-  "description": "ReMEM v2 core: intake pipelines, recursive recall, and bounded context assembly for agents",
+  "version": "0.2.0",
+  "description": "ReMEM v2 core: scoped memory planning, recall, extraction, graph expansion, and bounded context assembly for agents",
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
@@ -21,8 +21,9 @@
     "build": "tsup src/index.ts --format cjs,esm --dts --clean",
     "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
     "test": "vitest run",
+    "test:artifact": "node scripts/smoke-pack.mjs",
     "lint": "tsc --noEmit",
-    "prepublishOnly": "npm run lint && npm test && npm run build && npm pack --dry-run"
+    "prepublishOnly": "npm run lint && npm test && npm run build && npm run test:artifact && npm pack --dry-run"
   },
   "keywords": [
     "ai",
@@ -50,10 +51,10 @@
   "files": [
     "dist",
     "README.md",
+    "ARCHITECTURE.md",
     "CHANGELOG.md",
     "ROADMAP.md",
-    "LICENSE",
-    "assets/darksol-banner.png"
+    "LICENSE"
   ],
   "devDependencies": {
     "@types/node": "^20.11.0",

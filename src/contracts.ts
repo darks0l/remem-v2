@@ -1,5 +1,13 @@
 export type MemoryNamespace = string[];
 
+export interface ExecutionScope {
+  namespace?: MemoryNamespace;
+  tenantId?: string;
+  sessionId?: string;
+  actorId?: string;
+  metadata?: Record<string, unknown>;
+}
+
 export type MemoryKind =
   | 'fact'
   | 'preference'
@@ -53,6 +61,7 @@ export interface SmartRecallOptions {
   topics?: string[];
   metadata?: Record<string, unknown>;
   minAccessCount?: number;
+  scope?: ExecutionScope;
 }
 
 export interface SmartRecallResult extends QueryResult {
@@ -73,6 +82,126 @@ export interface SmartRecallResponse {
     procedural: number;
     recent: number;
   };
+}
+
+export interface ContextSection {
+  key: string;
+  title: string;
+  body: string;
+  priority?: number;
+  required?: boolean;
+  metadata?: Record<string, unknown>;
+}
+
+export interface BoundedContextOptions {
+  query: string;
+  maxChars: number;
+  header?: string;
+  includeSectionMetadata?: boolean;
+  separator?: string;
+  truncateMarker?: string;
+}
+
+export interface BoundedContextPacket {
+  query: string;
+  text: string;
+  sections: ContextSection[];
+  omittedSectionKeys: string[];
+  usedChars: number;
+  maxChars: number;
+  truncated: boolean;
+}
+
+export interface GraphExpansionOptions {
+  hops: 1 | 2;
+  limit: number;
+  minScore: number;
+  minWeight?: number;
+  includeSeeds?: boolean;
+  topics?: string[];
+  metadataFilters?: Record<string, unknown>;
+}
+
+export interface GraphExpansionResponse {
+  results: QueryResult[];
+  paths: NeighborPath[];
+  linksTraversed: number;
+  totalAvailable: number;
+}
+
+export type RecallLane = 'semantic' | 'graph' | 'procedural' | 'recent';
+
+export type RecallPlanLaneKind = RecallLane;
+
+export interface RecallLanePlan {
+  kind: RecallPlanLaneKind;
+  limit: number;
+  reasons: string[];
+  hops?: 1 | 2;
+  topics?: string[];
+  metadataFilters?: Record<string, unknown>;
+}
+
+export interface RecallRequest {
+  query: string;
+  namespace?: MemoryNamespace;
+  scope?: ExecutionScope;
+  profile?: SmartRecallOptions['profile'];
+  limit?: number;
+  maxChars?: number;
+  includeGraph?: boolean;
+  includeRecent?: boolean;
+  includeProcedural?: boolean;
+  hops?: 1 | 2;
+  recentLimit?: number;
+  proceduralLimit?: number;
+  topics?: string[];
+  metadataFilters?: Record<string, unknown>;
+  header?: string;
+}
+
+export interface RecallPlan {
+  query: string;
+  profile: SmartRecallOptions['profile'];
+  scope?: ExecutionScope;
+  lanes: RecallLane[];
+  lanePlans: RecallLanePlan[];
+  context: BoundedContextOptions;
+  topics?: string[];
+  metadataFilters?: Record<string, unknown>;
+}
+
+export interface RecallExecutionResult {
+  plan: RecallPlan;
+  recall: SmartRecallResponse;
+  sections: ContextSection[];
+  packet: BoundedContextPacket;
+}
+
+export interface RecallExecutorOptions {
+  includeSectionMetadata?: boolean;
+  sectionBuilder?: (
+    recall: SmartRecallResponse,
+    plan: RecallPlan
+  ) => ContextSection[];
+}
+
+export interface ExtractionExecutionResult {
+  plan: RecallPlan;
+  recall: SmartRecallResponse;
+  packet: BoundedContextPacket;
+  extraction: ExtractionPacket;
+}
+
+export interface ExtractionExecutorOptions extends RecallExecutorOptions {
+  recordBuilder?: (
+    result: SmartRecallResult,
+    plan: RecallPlan
+  ) => MemoryRecord;
+  summaryBuilder?: (
+    items: MemoryRecord[],
+    plan: RecallPlan
+  ) => string;
 }
 
 export interface MemoryRecord {
@@ -123,6 +252,7 @@ export interface IntakeDecision {
 export interface ExtractionRequest {
   query: string;
   namespace?: MemoryNamespace;
+  scope?: ExecutionScope;
   maxItems?: number;
   maxChars?: number;
   profile?: SmartRecallOptions['profile'];
@@ -167,4 +297,3 @@ export interface MemoryPipeline {
   ingest(candidate: IntakeCandidate): Promise<{ decision: IntakeDecision; record?: MemoryRecord }>;
   extract(request: ExtractionRequest): Promise<ExtractionPacket>;
 }
-
